@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WakeelAI Chambers</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<style>
+:root{--g:#134a30;--g2:#1a5c3a;--gold:#c9a84c;--ink:#1c2e24;--mut:#5f7568;--bg:#f6f4ee;--card:#fff;--bd:#e2dfd3;--red:#b4332b;--amb:#b7791f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+h1{font-size:22px;margin-bottom:4px}h3{font-size:16px;margin-bottom:10px}.sub{color:var(--mut);margin-bottom:16px}
+input,select,textarea{width:100%;padding:9px 11px;border:1.5px solid var(--bd);border-radius:8px;font:inherit;background:#fff;color:var(--ink);margin-bottom:8px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g2)}textarea{resize:vertical}
+label{display:block;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin:2px 0 3px}
+.b{background:var(--g2);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}.b:hover{background:var(--g)}
+.b.sm{padding:5px 10px;font-size:12px}.b.o{background:#fff;color:var(--g2);border:1.5px solid var(--g2)}.b.d{background:var(--red)}.b.gold{background:var(--gold);color:#1c2e24}
+.b:disabled{opacity:.5;cursor:wait}
+.side{position:fixed;left:0;top:0;bottom:0;width:236px;background:linear-gradient(180deg,#0e3322,#134a30);color:#fff;padding:18px 12px;overflow:auto}
+.brand{font-weight:700;font-size:17px;color:var(--gold);padding:0 8px 2px}.firm{font-size:12px;color:#a9c7b6;padding:0 8px 14px;border-bottom:1px solid #ffffff22;margin-bottom:10px}
+.nav{display:block;padding:9px 10px;border-radius:8px;color:#d6e6dc;cursor:pointer;font-size:13.5px;margin-bottom:2px}.nav:hover{background:#ffffff14}.nav.on{background:#ffffff24;color:#fff;font-weight:600}
+.meter{margin:14px 8px 0;font-size:11px;color:#a9c7b6}.bar{height:6px;background:#ffffff22;border-radius:4px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.main{margin-left:236px;padding:26px 30px 60px;max-width:1100px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.tile{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;cursor:pointer}.tile:hover{border-color:var(--g2)}.tile b{display:block;margin-bottom:3px}.tile span{color:var(--mut);font-size:12px}
+.stat{font-size:26px;font-weight:700;color:var(--g2)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);font-size:13px;vertical-align:top}th{font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.4px}tr.click{cursor:pointer}tr.click:hover{background:#faf8f1}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700}.p-high,.p-bad{background:#fbe4e1;color:var(--red)}.p-medium,.p-warn{background:#fdf0d8;color:var(--amb)}.p-low,.p-ok{background:#dff3e6;color:#1d6b3f}
+.out{line-height:1.7;font-size:14px}.out h2,.out h3,.out h4,.out h5{margin:14px 0 6px;color:var(--g)}.out h2{font-size:17px;border-bottom:1px solid var(--bd);padding-bottom:4px}.out ul,.out ol{margin:4px 0 8px 22px}.out p{margin:6px 0}
+table.md th,table.md td{border:1px solid var(--bd)}.vf{background:#fdf0d8;color:var(--amb);font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px}
+.out[dir=rtl],.out :lang(ur){font-family:'Noto Nastaliq Urdu',serif;line-height:2.1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)}
+.chips{margin-top:8px;font-size:11px;color:var(--mut)}.chip{display:inline-block;background:#eef3ef;border-radius:8px;padding:2px 8px;margin:2px 4px 2px 0}
+.bubble.u{background:#e8f1ea;border-radius:10px;padding:9px 12px;margin:10px 0 6px;white-space:pre-wrap;max-height:120px;overflow:auto}
+.warn{background:#fdf0d8;border:1px solid #ecd9a8;color:#7a5410;border-radius:10px;padding:10px 12px;font-size:12px;margin-bottom:14px}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0e3322,#1a5c3a)}
+.auth{background:#fff;border-radius:16px;padding:30px;width:100%;max-width:410px}.auth h1{color:var(--g2)}
+.tabs{display:flex;gap:6px;margin:14px 0}.tabs span{flex:1;text-align:center;padding:8px;border-radius:8px;background:#eef3ef;cursor:pointer;font-weight:600;font-size:13px}.tabs span.on{background:var(--g2);color:#fff}
+#modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:20}#modal.on{display:flex}
+#modal>div{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:720px}
+#toast{position:fixed;bottom:20px;right:20px;background:#1c2e24;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:30;max-width:340px}#toast.err{background:var(--red)}
+.hint{font-size:12px;color:var(--mut)}
+@media(max-width:800px){.side{position:static;width:auto;display:flex;overflow-x:auto;gap:4px;padding:10px}.brand,.firm,.meter{display:none}.nav{white-space:nowrap}.main{margin:0;padding:16px}.grid2{grid-template-columns:1fr}}
+@media print{.side,.actions,#toast{display:none}.main{margin:0}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="modal"></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={token:sessionStorage.getItem('wk_t'),me:null,view:'dash',tpl:null};
+const OUT=[],H={};
+const iso=d=>d.toISOString().slice(0,10), todayS=()=>new Date().toLocaleDateString('en-CA');
+const DISCLAIMER='AI-generated work product for review by a qualified lawyer. Verify every citation and provision against official sources before relying on it.';
+
+async function api(action,data={},o={}){
+  const h={'Content-Type':'application/json'};
+  if(S.token)h.Authorization='Bearer '+S.token;
+  if(o.vendor)h['x-vendor-key']=sessionStorage.getItem('wk_v')||'';
+  const r=await fetch('/api',{method:'POST',headers:h,body:JSON.stringify({action,...data})});
+  const j=await r.json().catch(()=>({error:'Bad server response'}));
+  if(r.status===401&&!o.vendor&&action!=='login'){logout();throw new Error(j.error)}
+  if(!r.ok)throw new Error(j.error||'Request failed');return j;
+}
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className=err?'err':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',err?6000:2500)}
+const modal=h=>{$('#modal').innerHTML='<div>'+h+'</div>';$('#modal').className='on'};
+const closeModal=()=>{$('#modal').className='';$('#modal').innerHTML=''};
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+const F=(l,id,v='',t='text')=>`<label>${l}</label>`+(t==='area'?`<textarea id="${id}" rows="4">${esc(v)}</textarea>`:`<input id="${id}" type="${t}" value="${esc(v)}">`);
+const val=id=>($('#'+id)||{}).value||'';
+function busy(btn,on,txt){if(!btn)return;btn.disabled=on;if(on){btn.dataset.t=btn.textContent;btn.textContent=txt||'Working…'}else btn.textContent=btn.dataset.t||btn.textContent}
+
+function md(src){
+  const L=esc(src).split('\n');let o='',list=null,tb=[];
+  const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[VERIFY[^\]]*\]/g,m=>'<span class="vf">'+m.slice(1,-1)+'</span>');
+  const endL=()=>{if(list){o+='</'+list+'>';list=null}};
+  const endT=()=>{if(tb.length){const rows=tb.filter(r=>!/^\|?\s*:?-{2,}/.test(r)).map(r=>r.replace(/^\||\|$/g,'').split('|').map(c=>inl(c.trim())));o+='<table class="md">'+rows.map((r,i)=>'<tr>'+r.map(c=>i?'<td>'+c+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('')+'</table>';tb=[]}};
+  for(const raw of L){const l=raw.trimEnd();let m;
+    if(/^\s*\|/.test(l)){endL();tb.push(l.trim());continue}else endT();
+    if(m=l.match(/^(#{1,4})\s+(.*)/)){endL();const n=m[1].length+1;o+=`<h${n}>${inl(m[2])}</h${n}>`}
+    else if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(list!=='ul'){endL();o+='<ul>';list='ul'}o+='<li>'+inl(m[1])+'</li>'}
+    else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=='ol'){endL();o+='<ol>';list='ol'}o+='<li>'+inl(m[1])+'</li>'}
+    else if(/^\s*(-{3,}|_{3,})\s*$/.test(l)){endL();o+='<hr>'}
+    else if(!l.trim())endL();
+    else{endL();o+='<p>'+inl(l)+'</p>'}}
+  endL();endT();return o}
+
+// ---------- export ----------
+function docHtml(title,text){
+  const lh=S.me.firm.letterhead||{},c=lh.color||'#1a5c3a';
+  const head=lh.name?`<div style="text-align:center;border-bottom:2px solid ${c};padding-bottom:8px;margin-bottom:18px"><div style="font-size:20pt;font-weight:bold;color:${c}">${esc(lh.name)}</div><div style="font-size:9pt;color:#555">${esc([lh.address,lh.phone,lh.email].filter(Boolean).join('  |  '))}</div></div>`:'';
+  const foot=lh.footer?`<div style="margin-top:30px;border-top:1px solid #aaa;padding-top:6px;font-size:8pt;color:#666;text-align:center">${esc(lh.footer)}</div>`:'';
+  return `<html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:'Times New Roman',serif;font-size:12.5pt;line-height:1.55;margin:28px}h2,h3,h4{color:${c}}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px}.vf{background:#fff3cd;font-size:8pt}</style></head><body>${head}${md(text)}${foot}</body></html>`;
+}
+const fname=t=>(t||'document').replace(/[^\w\u0600-\u06FF -]+/g,'').trim().replace(/\s+/g,'_').slice(0,60)||'document';
+function dlWord(title,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+docHtml(title,text)],{type:'application/msword'}));a.download=fname(title)+'.doc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function printDoc(title,text){const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print',1);w.document.write(docHtml(title,text));w.document.close();w.focus();setTimeout(()=>w.print(),300)}
+function outBlock(text,{title='Output',kind='note',sources}={}){
+  OUT.push({text,title,kind});const i=OUT.length-1;
+  const ch=sources&&(sources.statutes?.length||sources.kb?.length)?`<div class="chips">Grounded on: ${(sources.statutes||[]).map(s=>'<span class="chip">'+esc(s)+'</span>').join('')}${(sources.kb||[]).map(s=>'<span class="chip">📁 '+esc(s)+'</span>').join('')}</div>`:'';
+  return `<div class="card"><div class="out" dir="auto">${md(text)}</div>${ch}<div class="actions"><button class="b sm o" data-a="copy" data-i="${i}">Copy</button><button class="b sm o" data-a="word" data-i="${i}">Word (.doc)</button><button class="b sm o" data-a="print" data-i="${i}">Print / PDF</button><button class="b sm" data-a="save" data-i="${i}">Save to matter</button></div></div>`}
+Object.assign(H,{
+  copy:d=>navigator.clipboard.writeText(OUT[d.i].text).then(()=>toast('Copied')),
+  word:d=>dlWord(OUT[d.i].title,OUT[d.i].text),print:d=>printDoc(OUT[d.i].title,OUT[d.i].text),
+  save:async d=>{const{matters}=await api('matters.list');modal(`<h3>Save to matter</h3>${F('Title','sv_t',OUT[d.i].title)}<label>Matter</label><select id="sv_m"><option value="">General library (no matter)</option>${matters.map(m=>`<option value="${m.id}">${esc(m.title)}</option>`).join('')}</select><button class="b" data-a="sv_do" data-i="${d.i}">Save</button>`)},
+  sv_do:async d=>{await api('items.save',{kind:OUT[d.i].kind,title:val('sv_t'),content:OUT[d.i].text,matter_id:val('sv_m')||null});closeModal();toast('Saved')}
+});
+
+// ---------- shell ----------
+const NAV=[['dash','Dashboard','🏛️'],['research','Research','🔎','research'],['draft','Drafting Studio','📝','draft'],['analyze','Contract Analyzer','🧾','analyze'],['judgment','Judgment Summarizer','📚','judgment'],['translate','Urdu ⇄ English','🌐','translate'],['limitation','Limitation Calculator','⏳'],['matters','Matters & Diary','🗂️','matters'],['kb','Firm Knowledge Base','🧠','kb'],['team','Team','👥','@owner'],['settings','Settings & Audit','⚙️','@owner']];
+const can=f=>!f||(f==='@owner'?S.me.user.role==='owner':S.me.firm.features.includes(f));
+function logout(){sessionStorage.removeItem('wk_t');S.token=null;S.me=null;render()}
+function render(){
+  if(location.hash==='#vendor')return vendorScreen();
+  if(!S.token||!S.me)return authScreen();
+  const m=S.me,pct=Math.min(100,Math.round(m.firm.used/m.firm.quota*100));
+  $('#app').innerHTML=`<div class="side"><div class="brand">⚖️ WakeelAI Chambers</div><div class="firm">${esc(m.firm.name)} · ${esc(m.firm.planLabel)}</div>${NAV.filter(n=>can(n[3])).map(n=>`<a class="nav ${S.view===n[0]?'on':''}" data-a="nav" data-v="${n[0]}">${n[2]} ${n[1]}</a>`).join('')}<div class="meter">AI use this month: ${m.firm.used} / ${m.firm.quota}<div class="bar"><i style="width:${pct}%"></i></div>${m.firm.expires_at?'<div style="margin-top:6px">License valid to '+esc(String(m.firm.expires_at).slice(0,10))+'</div>':''}</div><a class="nav" style="margin-top:14px" data-a="logout">↩ Sign out (${esc(m.user.name)})</a></div><div class="main" id="view"></div>`;
+  (V[S.view]||V.dash)();
+}
+H.nav=d=>{S.view=d.v;render()};H.logout=logout;
+
+function authScreen(){
+  $('#app').innerHTML=`<div class="center"><div class="auth"><h1>⚖️ WakeelAI Chambers</h1><div class="hint">Legal research & drafting workspace for Pakistani law firms</div><div class="tabs"><span class="on" data-a="tab" data-t="in">Sign in</span><span data-a="tab" data-t="act">Activate license</span></div><div id="aform"></div><p class="hint" style="margin-top:14px">Confidential. Sessions end when you close the tab.</p></div></div>`;H.tab({t:'in'})}
+H.tab=d=>{document.querySelectorAll('.tabs span').forEach(s=>s.classList.toggle('on',s.dataset.t===d.t));
+  $('#aform').innerHTML=d.t==='in'?`${F('Email','a_e','','email')}${F('Password','a_p','','password')}<button class="b" style="width:100%" data-a="login">Sign in</button>`:`<p class="hint" style="margin-bottom:8px">First-time setup for the firm owner. Enter the license key you received.</p>${F('License key','a_k')}${F('Your name','a_n')}${F('Email','a_e','','email')}${F('Password (10+ characters)','a_p','','password')}<button class="b" style="width:100%" data-a="activate">Activate & sign in</button>`};
+async function enter(j){S.token=j.token;sessionStorage.setItem('wk_t',j.token);S.me={user:j.user,firm:j.firm};S.view='dash';render()}
+H.login=async(d,b)=>{try{busy(b,1);enter(await api('login',{email:val('a_e'),password:val('a_p')}))}catch(e){toast(e.message,1);busy(b,0)}};
+H.activate=async(d,b)=>{try{busy(b,1);enter(await api('activate',{license_key:val('a_k'),name:val('a_n'),email:val('a_e'),password:val('a_p')}))}catch(e){toast(e.message,1);busy(b,0)}};
+async function refreshMe(){S.me=await api('me')}
+
+// ---------- views ----------
+const V={};
+V.dash=async()=>{
+  const v=$('#view');v.innerHTML=`<h1>Welcome, ${esc(S.me.user.name)}</h1><p class="sub">${esc(S.me.firm.name)}</p><div class="warn">${DISCLAIMER}</div><div id="dstats"></div><h3 style="margin-top:8px">Tools</h3><div class="tiles">${NAV.filter(n=>n[3]&&n[3]!=='@owner'&&can(n[3])||n[0]==='limitation').map(n=>`<div class="tile" data-a="nav" data-v="${n[0]}"><b>${n[2]} ${n[1]}</b></div>`).join('')}</div>`;
+  if(can('matters')){const{matters}=await api('matters.list'),t=todayS(),wk=iso(new Date(Date.now()+7*864e5)),open=matters.filter(m=>m.status==='open');
+    const up=open.filter(m=>m.next_hearing&&m.next_hearing>=t&&m.next_hearing<=wk),od=open.filter(m=>m.next_hearing&&m.next_hearing<t);
+    $('#dstats').innerHTML=`<div class="row" style="margin-bottom:14px"><div class="card"><div class="stat">${open.length}</div>Open matters</div><div class="card"><div class="stat">${up.length}</div>Hearings in next 7 days</div><div class="card"><div class="stat" style="color:${od.length?'var(--red)':'var(--g2)'}">${od.length}</div>Dates needing update</div></div>${up.length||od.length?`<div class="card"><h3>Diary</h3><table>${[...od,...up].map(m=>`<tr><td>${esc(m.next_hearing)}</td><td><b>${esc(m.title)}</b><br><span class="hint">${esc(m.court||'')} ${esc(m.case_no||'')}</span></td><td>${m.next_hearing<t?'<span class="pill p-bad">Past – update</span>':'<span class="pill p-warn">Upcoming</span>'}</td></tr>`).join('')}</table></div>`:''}`}
+};
+
+// Research (thread with follow-ups)
+let TH=[],THMODE='research';
+V.research=()=>{TH=[];$('#view').innerHTML=`<h1>Legal Research</h1><p class="sub">Memos, arguments and hearing prep, grounded on a reference index of Pakistani provisions${can('kb')?' and your firm’s knowledge base':''}.</p><div class="warn">Citations marked <span class="vf">VERIFY</span> must be checked against PLD/SCMR/official sources. ${DISCLAIMER}</div><div class="card"><div class="row"><div><label>Mode</label><select id="r_mode"><option value="research">Research memo</option>${can('arguments')?'<option value="arguments">Build arguments (both sides)</option><option value="bench">Hearing prep / bench questions</option>':''}</select></div><div><label>Forum</label><input id="r_forum" placeholder="e.g. Peshawar High Court"></div><div><label>We act for</label><input id="r_side" placeholder="e.g. Petitioner"></div><div><label>Output language</label><select id="r_lang"><option>English</option><option>Urdu</option><option>Bilingual</option></select></div></div><label>Facts / legal question</label><textarea id="r_q" rows="7" placeholder="Describe the facts and what you need to know…"></textarea><button class="b" data-a="r_run">Run</button></div><div id="r_th"></div><div id="r_fu" style="display:none" class="card"><label>Follow-up</label><textarea id="r_f" rows="2" placeholder="Drill deeper, change the angle, ask for counter-arguments…"></textarea><button class="b" data-a="r_follow">Send follow-up</button></div>`};
+function rThread(){$('#r_th').innerHTML=TH.map(m=>m.role==='user'?`<div class="bubble u">${esc(m.content.slice(0,700))}</div>`:outBlock(m.content,{title:'Research – '+(TH[0].content.split('\n').pop()||'').slice(0,50),kind:THMODE,sources:m.sources})).join('');$('#r_fu').style.display=TH.length?'block':'none'}
+async function rCall(b){try{busy(b,1);const j=await api('ai',{tool:THMODE,messages:TH.map(m=>({role:m.role,content:m.content})),options:{language:val('r_lang')}});TH.push({role:'assistant',content:j.text,sources:j.sources});rThread();await refreshMe();render2()}catch(e){TH.pop();toast(e.message,1)}finally{busy(b,0)}}
+const render2=()=>{const m=$('.meter');if(m){const p=Math.min(100,Math.round(S.me.firm.used/S.me.firm.quota*100));m.firstChild.textContent=`AI use this month: ${S.me.firm.used} / ${S.me.firm.quota}`;m.querySelector('i').style.width=p+'%'}};
+H.r_run=(d,b)=>{const q=val('r_q').trim();if(!q)return toast('Enter the facts or question',1);THMODE=val('r_mode');TH=[{role:'user',content:(val('r_forum')?'Forum: '+val('r_forum')+'\n':'')+(val('r_side')?'We act for: '+val('r_side')+'\n':'')+'\n'+q}];rThread();rCall(b)};
+H.r_follow=(d,b)=>{const q=val('r_f').trim();if(!q)return;TH.push({role:'user',content:q});$('#r_f').value='';rThread();rCall(b)};
+
+// Drafting
+V.draft=async()=>{if(!S.tpl)S.tpl=(await api('templates')).templates;$('#view').innerHTML=`<h1>Drafting Studio</h1><p class="sub">Pick a document, fill what you know. Gaps are left as [____] for you.</p><div class="row"><div><label>Document</label><select id="d_t" data-a="d_pick">${S.tpl.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select></div><div><label>Language</label><select id="d_l"><option>English</option><option>Urdu</option><option>Bilingual</option></select></div></div><div class="card" id="d_form"></div><div id="d_out"></div>`;H.d_pick()};
+H.d_pick=()=>{const t=S.tpl.find(x=>x.id===val('d_t'));$('#d_form').innerHTML=t.fields.map(f=>F(f.label,'df_'+f.k,'',f.t==='area'?'area':'text')).join('')+F('Extra instructions (optional)','d_x','','area')+'<button class="b" data-a="d_gen">Generate draft</button>'};
+H.d_gen=async(d,b)=>{const t=S.tpl.find(x=>x.id===val('d_t')),fields={};t.fields.forEach(f=>fields[f.k]=val('df_'+f.k));
+  try{busy(b,1,'Drafting…');const j=await api('ai',{tool:'draft',template:t.id,fields,options:{language:val('d_l'),extra:val('d_x')}});await refreshMe();render2();
+    OUT.push({text:j.text,title:t.title,kind:'draft'});const i=OUT.length-1;
+    $('#d_out').innerHTML=`<div class="card"><h3>${esc(t.title)} – edit freely</h3><textarea id="d_ed" rows="26" dir="auto" style="font-family:Georgia,serif;font-size:14px;line-height:1.6">${esc(j.text)}</textarea><div class="actions"><button class="b sm o" data-a="d_exp" data-m="copy" data-i="${i}">Copy</button><button class="b sm o" data-a="d_exp" data-m="word" data-i="${i}">Word (.doc) with letterhead</button><button class="b sm o" data-a="d_exp" data-m="print" data-i="${i}">Print / PDF</button><button class="b sm" data-a="d_exp" data-m="save" data-i="${i}">Save to matter</button></div></div>`}
+  catch(e){toast(e.message,1)}finally{busy(b,0)}};
+H.d_exp=d=>{OUT[d.i].text=val('d_ed');H[d.m]({i:d.i})};
+
+// Generic text tools
+async function readFile(f){
+  if(/\.pdf$/i.test(f.name)){
+    if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>no(new Error('Could not load PDF reader. Paste the text instead.'));document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';
+    for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n\n'}
+    if(t.trim().length<50)throw new Error('No text found – this looks like a scanned PDF. OCR is not included; paste the text instead.');return t}
+  return f.text()}
+H.upload=async d=>{const f=$('#t_file').files[0];if(!f)return;try{$('#t_in').value=await readFile(f);toast('File loaded')}catch(e){toast(e.message,1)}};
+function textTool(cfg){return()=>{$('#view').innerHTML=`<h1>${cfg.title}</h1><p class="sub">${cfg.sub}</p><div class="warn">${DISCLAIMER}</div><div class="card">${cfg.extra||''}<label>${cfg.label}</label><textarea id="t_in" rows="12" placeholder="${cfg.ph}"></textarea><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="file" id="t_file" accept=".txt,.md,.pdf" data-a="upload" style="width:auto;margin:0"><span class="hint">.txt / .pdf (text-based)</span><button class="b" style="margin-left:auto" data-a="t_run">${cfg.btn}</button></div></div><div id="t_out"></div>`;
+  H.t_run=async(d,b)=>{const t=val('t_in').trim();if(!t)return toast('Paste or upload text first',1);
+    try{busy(b,1);const j=await api('ai',{tool:cfg.tool,messages:[{role:'user',content:(cfg.pre?cfg.pre()+'\n\n':'')+t}],options:cfg.opts?cfg.opts():{}});await refreshMe();render2();
+      $('#t_out').innerHTML=cfg.render?cfg.render(j,t):outBlock(j.text,{title:cfg.title,kind:cfg.tool})}catch(e){toast(e.message,1)}finally{busy(b,0)}}}}
+V.judgment=textTool({tool:'judgment',title:'Judgment Summarizer',sub:'Headnote, facts, issues, ratio and practice points from any judgment you paste or upload.',label:'Judgment text',ph:'Paste the judgment…',btn:'Summarize'});
+V.translate=textTool({tool:'translate',title:'Legal Translation · Urdu ⇄ English',sub:'Preserves legal terms of art and numbering.',label:'Text to translate',ph:'Paste text…',btn:'Translate',extra:'<label>Direction</label><select id="t_dir"><option value="en-ur">English → Urdu</option><option value="ur-en">Urdu → English</option></select>',opts:()=>({direction:val('t_dir')})});
+const SEV={high:'bad',medium:'warn',low:'ok'};
+V.analyze=textTool({tool:'analyze',title:'Contract Analyzer',sub:'Risk review from your client’s side: key terms, risky clauses with suggested fixes, missing clauses, Pakistan-specific points.',label:'Contract / document text',ph:'Paste the agreement…',btn:'Analyze',extra:'<label>We act for (party)</label><input id="t_side" placeholder="e.g. the Tenant">',pre:()=>'We act for: '+(val('t_side')||'(not specified – review neutrally)'),
+  render:(j)=>{if(!j.json)return outBlock(j.text,{title:'Contract analysis',kind:'analyze'});const a=j.json;
+    const mdText=`## ${a.doc_type||'Document'} – overall risk: ${a.overall_risk}\n${a.summary||''}\n\n**Parties:** ${(a.parties||[]).join('; ')}\n\n## Key terms\n${(a.key_terms||[]).map(k=>`- **${k.term}:** ${k.detail}`).join('\n')}\n\n## Risks\n${(a.risks||[]).map(r=>`- **[${String(r.severity).toUpperCase()}] ${r.clause}:** ${r.issue} → *${r.suggestion}*`).join('\n')}\n\n## Missing clauses\n${(a.missing_clauses||[]).map(x=>'- '+x).join('\n')}\n\n## Notes\n${a.notes||''}`;
+    OUT.push({text:mdText,title:'Contract analysis',kind:'analyze'});const i=OUT.length-1;
+    return `<div class="card"><h3>${esc(a.doc_type||'Document')} <span class="pill p-${SEV[a.overall_risk]||'warn'}">overall: ${esc(a.overall_risk)}</span></h3><p>${esc(a.summary)}</p><p class="hint">Parties: ${esc((a.parties||[]).join('; '))}</p></div>
+    <div class="card"><h3>Risks</h3>${(a.risks||[]).map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--bd)"><span class="pill p-${SEV[r.severity]||'warn'}">${esc(r.severity)}</span> <b>${esc(r.clause)}</b><br>${esc(r.issue)}<br><span class="hint">Suggested: ${esc(r.suggestion)}</span></div>`).join('')||'None flagged'}</div>
+    <div class="row"><div class="card"><h3>Key terms</h3>${(a.key_terms||[]).map(k=>`<p><b>${esc(k.term)}:</b> ${esc(k.detail)}</p>`).join('')}</div><div class="card"><h3>Missing clauses</h3><ul style="margin-left:18px">${(a.missing_clauses||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><p class="hint" style="margin-top:8px">${esc(a.notes||'')}</p></div></div>
+    <div class="actions" style="border:0"><button class="b sm o" data-a="copy" data-i="${i}">Copy</button><button class="b sm o" data-a="word" data-i="${i}">Word (.doc)</button><button class="b sm o" data-a="print" data-i="${i}">Print / PDF</button><button class="b sm" data-a="save" data-i="${i}">Save to matter</button></div>`}});
+
+// Limitation calculator (deterministic - no AI)
+const LIM=[['contract','Suit for compensation for breach of contract',3,'y','date of breach','Art. 115'],['specperf','Suit for specific performance',3,'y','date fixed for performance (or when refusal is notice)','Art. 113'],['residual','Suit for declaration / residual suits',6,'y','when the right to sue accrues','Art. 120'],['possession','Suit for possession of immovable property based on title',12,'y','when defendant’s possession became adverse','Arts. 142/144'],['negot','Suit on promissory note / bill',3,'y','as per instrument (payable on demand / fixed time)','Arts. 69–74 (varies)'],['defam','Suit for libel, slander or malicious prosecution',1,'y','publication / termination of proceedings','Arts. 23–24'],['app_dc','Appeal to District Court from decree',30,'d','date of decree appealed from','Art. 151'],['app_hc','Appeal to High Court from decree',90,'d','date of decree appealed from','Art. 152'],['exparte','Application to set aside ex parte decree (O.IX R.13)',30,'d','date of decree (or knowledge if summons not duly served)','Art. 164'],['restore','Application to restore suit/appeal dismissed in default',30,'d','date of dismissal','Arts. 163/168'],['exec','Application for execution of decree',3,'y','date of decree / when enforceable','Art. 182 (verify)']];
+V.limitation=()=>{$('#view').innerHTML=`<h1>Limitation Calculator</h1><p class="sub">Deterministic date maths (no AI). Periods are from Schedule I of the Limitation Act 1908 for common proceedings.</p><div class="warn">Always confirm the period, the starting point and any amendments against the current Act and case law. This tool does not know court holidays or vacations.</div><div class="card"><label>Proceeding</label><select id="l_t" data-a="l_pick">${LIM.map(l=>`<option value="${l[0]}">${esc(l[1])}</option>`).join('')}<option value="custom">Custom period…</option></select><div id="l_c" style="display:none" class="grid2"><div>${F('Period','l_n','30','number')}</div><div><label>Unit</label><select id="l_u"><option value="d">days</option><option value="m">months</option><option value="y">years</option></select></div></div><p class="hint" id="l_h"></p><div class="grid2"><div>${F('Starting date','l_d',todayS(),'date')}</div><div>${F('Days to exclude (s.12 – e.g. time taken to obtain certified copy)','l_x','0','number')}</div></div><button class="b" data-a="l_go">Calculate</button></div><div id="l_r"></div>`;H.l_pick()};
+H.l_pick=()=>{const l=LIM.find(x=>x[0]===val('l_t'));$('#l_c').style.display=l?'none':'grid';$('#l_h').textContent=l?`Period: ${l[2]} ${{d:'days',m:'months',y:'years'}[l[3]]} · runs from: ${l[4]} · ${l[5]}`:''};
+H.l_go=()=>{const l=LIM.find(x=>x[0]===val('l_t')),n=l?l[2]:parseInt(val('l_n'))||0,u=l?l[3]:val('l_u'),st=val('l_d');if(!st)return toast('Enter a starting date',1);
+  const d=new Date(st+'T00:00:00Z');u==='d'?d.setUTCDate(d.getUTCDate()+n):u==='m'?d.setUTCMonth(d.getUTCMonth()+n):d.setUTCFullYear(d.getUTCFullYear()+n);d.setUTCDate(d.getUTCDate()+(parseInt(val('l_x'))||0));
+  const wd=x=>x.toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}),sun=d.getUTCDay()===0,nx=new Date(d.getTime()+864e5),left=Math.ceil((d-new Date(todayS()+'T00:00:00Z'))/864e5);
+  $('#l_r').innerHTML=`<div class="card"><div class="hint">Last day to file</div><div class="stat">${wd(d)}</div><p>${left>=0?`<span class="pill ${left<=7?'p-bad':left<=30?'p-warn':'p-ok'}">${left} day(s) remaining</span>`:'<span class="pill p-bad">Expired '+(-left)+' day(s) ago – consider s.5 condonation (appeals/applications only)</span>'}</p>${sun?`<p style="margin-top:8px">Falls on a Sunday – s.4 allows filing on the day the court reopens (e.g. ${wd(nx)}, subject to holidays).</p>`:''}<p class="hint" style="margin-top:8px">Counting excludes the first day (s.12(1)). If the last day is a court holiday, check s.4. Not legal advice.</p></div>`};
+
+// Matters & diary
+let MATTERS=[];
+V.matters=async()=>{$('#view').innerHTML=`<h1>Matters & Diary</h1><p class="sub">Every matter, its next hearing, and the research/drafts saved to it.</p><div style="display:flex;gap:8px;margin-bottom:12px"><button class="b" data-a="m_new">+ New matter</button><button class="b o" data-a="m_lib">Saved work library</button></div><div class="card" id="m_list">Loading…</div>`;
+  try{MATTERS=(await api('matters.list')).matters;const t=todayS();$('#m_list').innerHTML=MATTERS.length?`<table><tr><th>Next hearing</th><th>Matter</th><th>Court / case no.</th><th>Stage</th><th>Status</th></tr>${MATTERS.map(m=>`<tr class="click" data-a="m_edit" data-id="${m.id}"><td>${esc(m.next_hearing||'—')}${m.status==='open'&&m.next_hearing&&m.next_hearing<t?' <span class="pill p-bad">past</span>':''}</td><td><b>${esc(m.title)}</b><br><span class="hint">${esc(m.client||'')}</span></td><td>${esc(m.court||'')}<br><span class="hint">${esc(m.case_no||'')}</span></td><td>${esc(m.stage||'')}</td><td><span class="pill ${m.status==='open'?'p-ok':'p-low'}">${esc(m.status)}</span></td></tr>`).join('')}</table>`:'<p class="hint">No matters yet.</p>'}catch(e){toast(e.message,1)}};
+function matterModal(m){modal(`<h3>${m.id?'Edit':'New'} matter</h3><div class="grid2">${F('Title','mm_title',m.title)}${F('Client','mm_client',m.client)}${F('Court / forum','mm_court',m.court)}${F('Case no.','mm_case_no',m.case_no)}${F('Stage','mm_stage',m.stage)}${F('Next hearing','mm_next_hearing',m.next_hearing,'date')}</div>${F('Notes','mm_notes',m.notes,'area')}<label>Status</label><select id="mm_status"><option value="open" ${m.status!=='closed'?'selected':''}>Open</option><option value="closed" ${m.status==='closed'?'selected':''}>Closed</option></select><div style="display:flex;gap:8px"><button class="b" data-a="m_save" data-id="${m.id||''}">Save</button>${m.id?`<button class="b d" data-a="m_del" data-id="${m.id}">Delete</button>`:''}</div><div id="mm_items"></div>`);
+  if(m.id)api('items.list',{matter_id:m.id}).then(r=>{$('#mm_items').innerHTML=`<h3 style="margin-top:18px">Saved work</h3>`+(r.items.length?`<table>${r.items.map(i=>`<tr><td>${esc(i.created_at.slice(0,10))}</td><td><span class="pill p-low">${esc(i.kind)}</span></td><td>${esc(i.title)}</td><td><button class="b sm o" data-a="i_open" data-id="${i.id}">Open</button></td></tr>`).join('')}</table>`:'<p class="hint">Nothing saved yet. Use “Save to matter” on any output.</p>')})}
+H.m_new=()=>matterModal({});H.m_edit=d=>matterModal(MATTERS.find(m=>m.id===d.id));
+H.m_save=async d=>{const b={id:d.id||undefined};['title','client','court','case_no','stage','next_hearing','notes','status'].forEach(k=>b[k]=val('mm_'+k));try{await api('matters.save',b);closeModal();toast('Saved');V.matters()}catch(e){toast(e.message,1)}};
+H.m_del=async d=>{if(!confirm('Delete this matter and its saved work?'))return;await api('matters.delete',{id:d.id});closeModal();V.matters()};
+H.i_open=async d=>{const{item}=await api('items.get',{id:d.id});OUT.push({text:item.content,title:item.title,kind:item.kind});const i=OUT.length-1;modal(`<h3>${esc(item.title)}</h3><div class="out" dir="auto">${md(item.content)}</div><div class="actions"><button class="b sm o" data-a="copy" data-i="${i}">Copy</button><button class="b sm o" data-a="word" data-i="${i}">Word (.doc)</button><button class="b sm o" data-a="print" data-i="${i}">Print / PDF</button><button class="b sm d" data-a="i_del" data-id="${item.id}">Delete</button></div>`)};
+H.i_del=async d=>{if(!confirm('Delete this saved item?'))return;await api('items.delete',{id:d.id});closeModal();toast('Deleted')};
+H.m_lib=async()=>{const{items}=await api('items.list');const{matters}=await api('matters.list');const mt=Object.fromEntries(matters.map(m=>[m.id,m.title]));modal(`<h3>Saved work library</h3>${items.length?`<table>${items.map(i=>`<tr><td>${esc(i.created_at.slice(0,10))}</td><td><span class="pill p-low">${esc(i.kind)}</span></td><td>${esc(i.title)}<br><span class="hint">${esc(mt[i.matter_id]||'General')}</span></td><td><button class="b sm o" data-a="i_open" data-id="${i.id}">Open</button></td></tr>`).join('')}</table>`:'<p class="hint">Empty.</p>'}`)};
+
+// Knowledge base
+V.kb=async()=>{$('#view').innerHTML=`<h1>Firm Knowledge Base</h1><p class="sub">Add your firm’s own notes, precedents and templates. Research automatically searches them and uses relevant excerpts. Your data stays inside your firm’s workspace.</p><div class="card">${F('Title','k_t')}${F('Text','k_b','','area')}${F('Tags (comma-separated)','k_g')}<button class="b" data-a="k_add">Add to knowledge base</button></div><div class="card" id="k_list">Loading…</div>`;kbList()};
+async function kbList(){try{const{items}=await api('kb.list');$('#k_list').innerHTML=items.length?`<table>${items.map(k=>`<tr><td><b>${esc(k.title)}</b><br><span class="hint">${esc(k.tags||'')}</span><br>${esc(k.body.slice(0,160))}…</td><td style="width:80px"><button class="b sm d" data-a="k_del" data-id="${k.id}">Delete</button></td></tr>`).join('')}</table>`:'<p class="hint">Nothing here yet.</p>'}catch(e){toast(e.message,1)}}
+H.k_add=async()=>{try{await api('kb.save',{title:val('k_t'),body:val('k_b'),tags:val('k_g')});toast('Added');V.kb()}catch(e){toast(e.message,1)}};
+H.k_del=async d=>{if(confirm('Delete this entry?')){await api('kb.delete',{id:d.id});kbList()}};
+
+// Team
+V.team=async()=>{$('#view').innerHTML=`<h1>Team</h1><p class="sub">Seats used / allowed: <span id="seatinfo"></span></p><div class="card"><h3>Add a user</h3><div class="row"><div>${F('Name','u_n')}</div><div>${F('Email','u_e','','email')}</div><div>${F('Temporary password (10+ chars)','u_p','','password')}</div><div><label>Role</label><select id="u_r"><option value="member">Member</option><option value="owner">Owner (admin)</option></select></div></div><button class="b" data-a="u_add">Create user</button></div><div class="card" id="u_list">Loading…</div>`;usersList()};
+async function usersList(){try{const{users}=await api('users.list');$('#seatinfo').textContent=users.filter(u=>u.active).length+' / '+S.me.firm.seats;$('#u_list').innerHTML=`<table><tr><th>Name</th><th>Email</th><th>Role</th><th>Last login</th><th></th></tr>${users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${esc((u.last_login||'—').slice(0,10))}</td><td>${u.id===S.me.user.id?'':`<button class="b sm o" data-a="u_tog" data-id="${u.id}" data-act="${!u.active}">${u.active?'Deactivate':'Activate'}</button> <button class="b sm o" data-a="u_pw" data-id="${u.id}">Reset password</button>`}</td></tr>`).join('')}</table>`}catch(e){toast(e.message,1)}}
+H.u_add=async()=>{try{await api('users.create',{name:val('u_n'),email:val('u_e'),password:val('u_p'),role:val('u_r')});toast('User created');V.team()}catch(e){toast(e.message,1)}};
+H.u_tog=async d=>{try{await api('users.update',{id:d.id,active:d.act==='true'});usersList()}catch(e){toast(e.message,1)}};
+H.u_pw=async d=>{const p=prompt('New password (10+ characters):');if(!p)return;try{await api('users.update',{id:d.id,password:p});toast('Password updated')}catch(e){toast(e.message,1)}};
+
+// Settings + audit
+V.settings=async()=>{const l=S.me.firm.letterhead||{};$('#view').innerHTML=`<h1>Settings & Audit</h1><div class="card"><h3>Letterhead (used on Word / print exports)</h3><div class="grid2">${F('Firm name','s_name',l.name)}${F('Phone','s_phone',l.phone)}${F('Email','s_email',l.email)}${F('Brand colour','s_color',l.color||'#1a5c3a','color')}</div>${F('Address','s_addr',l.address)}${F('Footer line','s_foot',l.footer)}<button class="b" data-a="s_save">Save letterhead</button></div><div class="card" id="aud">${can('audit')?'Loading audit log…':'<p class="hint">Audit log is available on Professional and Enterprise plans.</p>'}</div>`;
+  if(can('audit'))try{const{audit}=await api('audit.list');$('#aud').innerHTML=`<h3>Audit log (last 200 events)</h3><p class="hint" style="margin-bottom:8px">Client content is never written to the log – only who did what and when.</p><table><tr><th>When</th><th>User</th><th>Action</th><th>Detail</th></tr>${audit.map(a=>`<tr><td>${esc(a.created_at.replace('T',' ').slice(0,16))}</td><td>${esc(a.user_name)}</td><td>${esc(a.action)}</td><td>${esc(a.detail||'')}</td></tr>`).join('')}</table>`}catch(e){toast(e.message,1)}};
+H.s_save=async()=>{try{const r=await api('firm.update',{letterhead:{name:val('s_name'),phone:val('s_phone'),email:val('s_email'),color:val('s_color'),address:val('s_addr'),footer:val('s_foot')}});S.me.firm.letterhead=r.letterhead;toast('Saved')}catch(e){toast(e.message,1)}};
+
+// ---------- Vendor console (#vendor) ----------
+async function vendorScreen(){
+  if(!sessionStorage.getItem('wk_v')){$('#app').innerHTML=`<div class="center"><div class="auth"><h1>Vendor console</h1><p class="hint" style="margin-bottom:10px">Licensing administration. Not for firms.</p>${F('Vendor key','v_k','','password')}<button class="b" style="width:100%" data-a="v_in">Enter</button></div></div>`;return}
+  try{const{firms}=await api('v.firms',{},{vendor:1});window.FIRMS=firms;
+    $('#app').innerHTML=`<div class="main" style="margin:0 auto"><h1>⚖️ Licensing console</h1><p class="sub"><a href="#" data-a="v_out">Leave</a></p><div class="card"><h3>Issue a license</h3><div class="row"><div>${F('Firm name','vc_n')}</div><div><label>Plan</label><select id="vc_p"><option value="starter">Starter</option><option value="professional" selected>Professional</option><option value="enterprise">Enterprise</option></select></div><div>${F('Expires on','vc_e','','date')}</div><div>${F('Seats (blank = plan default)','vc_s','','number')}</div><div>${F('AI calls / month (blank = default)','vc_q','','number')}</div></div><button class="b gold" data-a="v_new">Create license</button></div><div class="card"><table><tr><th>Firm</th><th>License key</th><th>Plan</th><th>Seats</th><th>AI use</th><th>Expires</th><th>Status</th><th></th></tr>${firms.map(f=>`<tr><td><b>${esc(f.name)}</b><br><span class="hint">${f.activated?'activated':'not yet activated'}</span></td><td><code>${esc(f.license_key)}</code></td><td>${esc(f.plan)}</td><td>${f.users}/${f.seats}</td><td>${f.used}/${f.quota}</td><td>${esc((f.expires_at||'—').slice(0,10))}</td><td><span class="pill ${f.status==='active'?'p-ok':'p-bad'}">${esc(f.status)}</span></td><td><button class="b sm o" data-a="v_edit" data-id="${f.id}">Edit</button></td></tr>`).join('')}</table></div></div>`}
+  catch(e){sessionStorage.removeItem('wk_v');toast(e.message,1);vendorScreen()}}
+H.v_in=()=>{sessionStorage.setItem('wk_v',val('v_k'));vendorScreen()};H.v_out=()=>{sessionStorage.removeItem('wk_v');location.hash='';render()};
+H.v_new=async()=>{try{const{firm}=await api('v.create',{name:val('vc_n'),plan:val('vc_p'),expires_at:val('vc_e'),seats:val('vc_s'),quota:val('vc_q')},{vendor:1});modal(`<h3>License created</h3><p>Send this key to <b>${esc(firm.name)}</b>. The owner activates it on the sign-in page (“Activate license”).</p><div class="stat" style="font-size:22px;margin:12px 0">${esc(firm.license_key)}</div>`);vendorScreen()}catch(e){toast(e.message,1)}};
+H.v_edit=d=>{const f=FIRMS.find(x=>x.id===d.id);modal(`<h3>${esc(f.name)}</h3><label>Plan</label><select id="ve_p">${['starter','professional','enterprise'].map(p=>`<option ${p===f.plan?'selected':''}>${p}</option>`).join('')}</select><label>Status</label><select id="ve_s"><option ${f.status==='active'?'selected':''}>active</option><option ${f.status==='suspended'?'selected':''}>suspended</option></select>${F('Expires on','ve_e',(f.expires_at||'').slice(0,10),'date')}${F('Seats','ve_n',f.seats,'number')}${F('AI calls / month','ve_q',f.quota,'number')}<button class="b" data-a="v_save" data-id="${f.id}">Save</button>`)};
+H.v_save=async d=>{try{await api('v.update',{id:d.id,plan:val('ve_p'),status:val('ve_s'),expires_at:val('ve_e'),seats:val('ve_n'),quota:val('ve_q')},{vendor:1});closeModal();vendorScreen()}catch(e){toast(e.message,1)}};
+
+// ---------- events / boot ----------
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName==='SELECT'||t.tagName==='INPUT')return;e.preventDefault();const f=H[t.dataset.a];if(f)Promise.resolve(f(t.dataset,t)).catch(x=>toast(x.message,1))});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.a&&(t.tagName==='SELECT'||t.type==='file')){const f=H[t.dataset.a];if(f)Promise.resolve(f(t.dataset,t)).catch(x=>toast(x.message,1))}});
+window.addEventListener('hashchange',render);
+(async()=>{if(S.token&&location.hash!=='#vendor'){try{await refreshMe()}catch{S.token=null}}render()})();
+</script>
+</body>
+</html>
