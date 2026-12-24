@@ -4,16 +4,20 @@ const ai = require('../lib/ai');
 const P = require('../lib/prompts');
 const ST = require('../lib/statutes');
 
+const BASE = ['research', 'draft', 'translate', 'matters', 'clients', 'tasks', 'calendar'];
+const PRO = [...BASE, 'arguments', 'analyze', 'judgment', 'kb', 'audit', 'billing', 'citecheck', 'brief'];
 const PLANS = {
-  starter: { label: 'Starter', seats: 3, quota: 300, features: ['research', 'draft', 'translate', 'matters'] },
-  professional: { label: 'Professional', seats: 15, quota: 2500, features: ['research', 'draft', 'translate', 'matters', 'arguments', 'analyze', 'judgment', 'kb', 'audit'] },
-  enterprise: { label: 'Enterprise', seats: 100, quota: 15000, features: ['research', 'draft', 'translate', 'matters', 'arguments', 'analyze', 'judgment', 'kb', 'audit'] }
+  starter: { label: 'Starter', seats: 3, quota: 300, features: BASE },
+  professional: { label: 'Professional', seats: 15, quota: 2500, features: PRO },
+  enterprise: { label: 'Enterprise', seats: 100, quota: 15000, features: PRO }
 };
-const TOOL_FEATURE = { research: 'research', arguments: 'arguments', bench: 'arguments', judgment: 'judgment', analyze: 'analyze', draft: 'draft', translate: 'translate' };
+const TOOL_FEATURE = { research: 'research', arguments: 'arguments', bench: 'arguments', judgment: 'judgment', analyze: 'analyze', draft: 'draft', translate: 'translate', brief: 'brief', clientupdate: 'brief', daybrief: 'brief', citecheck: 'citecheck' };
 const E = (s, m) => Object.assign(new Error(m), { status: s });
 const today = () => new Date().toISOString().slice(0, 10);
 const month = () => new Date().toISOString().slice(0, 7);
 const str = (v, n = 500) => (v == null ? '' : String(v).trim().slice(0, n));
+const pick = (b, spec) => { const o = {}; for (const [k, t] of Object.entries(spec)) { let v = b[k]; if (t === 'date') v = /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : null; else if (t === 'num') v = Number(v) || 0; else if (t === 'id') v = v ? str(v, 60) : null; else v = str(v, t); o[k] = v; } return o; };
+async function own(ctx, table, id) { if (!id) throw E(400, 'Missing id.'); const r = await db.one(table, { id: str(id, 60), firm_id: ctx.f.id }); if (!r) throw E(404, 'Not found.'); return r; }
 const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
 // ---------- helpers ----------
@@ -123,6 +127,19 @@ async function runAI(ctx, b) {
     const tpl = P.TEMPLATES.find(t => t.id === b.template); if (!tpl) throw E(400, 'Unknown template.');
     system = P.DRAFT_SYSTEM; max = 4500;
     msgs = [{ role: 'user', content: P.draftPrompt(tpl, b.fields || {}, lang, opt.extra) }];
+  } else if (tool === 'daybrief') {
+    const t0 = today(), t1 = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+    const ms = (await db.find('matters', { firm_id: f.id, status: 'open' })).filter(m => m.next_hearing);
+    const ts = (await db.find('tasks', { firm_id: f.id, done: false })).filter(t => t.due && String(t.due).slice(0, 10) <= t1);
+    const line = m => `- ${m.title} | ${m.court || '-'} ${m.case_no || ''} | stage: ${m.stage || '-'} | client: ${m.client || '-'} | notes: ${String(m.notes || '').slice(0, 300)}`;
+    const on = d => ms.filter(m => String(m.next_hearing).slice(0, 10) === d).map(line).join('\n') || '(none)';
+    system = P.system(tool, lang);
+    msgs = [{ role: 'user', content: `Today: ${t0}\n\nHEARINGS TODAY:\n${on(t0)}\n\nHEARINGS TOMORROW:\n${on(t1)}\n\nHEARING DATES THAT HAVE PASSED (need updating):\n${ms.filter(m => String(m.next_hearing).slice(0, 10) < t0).map(m => '- ' + m.title + ' (' + m.next_hearing + ')').join('\n') || '(none)'}\n\nTASKS DUE OR OVERDUE:\n${ts.map(t => `- ${t.title} (due ${t.due})`).join('\n') || '(none)'}` }];
+  } else if (tool === 'brief' || tool === 'clientupdate') {
+    const m = await own(ctx, 'matters', b.matter_id);
+    const [hs, ts, its] = await Promise.all([db.find('hearings', { firm_id: f.id, matter_id: m.id }, { order: 'date.desc', limit: 12 }), db.find('tasks', { firm_id: f.id, matter_id: m.id }, { limit: 30 }), db.find('items', { firm_id: f.id, matter_id: m.id }, { select: 'kind,title', limit: 30 })]);
+    system = P.system(tool, lang);
+    msgs = [{ role: 'user', content: `MATTER: ${m.title}\nClient: ${m.client || '-'}\nOpposing party: ${m.opposing || '-'}\nCourt: ${m.court || '-'}  Case no: ${m.case_no || '-'}\nStage: ${m.stage || '-'}  Status: ${m.status}\nNext hearing: ${m.next_hearing || 'not fixed'}\nToday: ${today()}\n\nNOTES:\n${m.notes || '(none)'}\n\nHEARING HISTORY (latest first):\n${hs.map(h => `- ${String(h.date).slice(0, 10)}: ${h.summary || ''}${h.next_date ? ' (next: ' + h.next_date + ')' : ''}`).join('\n') || '(none)'}\n\nTASKS:\n${ts.map(t => `- [${t.done ? 'x' : ' '}] ${t.title}${t.due ? ' (due ' + t.due + ')' : ''}`).join('\n') || '(none)'}\n\nWORK ON FILE:\n${its.map(i => `- ${i.kind}: ${i.title}`).join('\n') || '(none)'}` }];
   } else {
     msgs = cleanMsgs(b.messages);
     const last = msgs[msgs.length - 1].content;
@@ -163,12 +180,14 @@ async function route(req, b) {
     case 'matters.list': needFeature(ctx, 'matters'); return { matters: await db.find('matters', { firm_id: fid }, { order: 'next_hearing.asc' }) };
     case 'matters.save': {
       needFeature(ctx, 'matters');
-      const m = { title: str(b.title, 200), client: str(b.client, 200), court: str(b.court, 200), case_no: str(b.case_no, 100), stage: str(b.stage, 100), status: ['open', 'closed'].includes(b.status) ? b.status : 'open', notes: str(b.notes, 8000), next_hearing: /^\d{4}-\d{2}-\d{2}$/.test(b.next_hearing || '') ? b.next_hearing : null };
+      let cid = b.client_id ? str(b.client_id, 60) : null, cname = str(b.client, 200);
+      if (cid) { const c = await db.one('clients', { id: cid, firm_id: fid }); if (!c) throw E(400, 'Client not found.'); cname = cname || c.name; }
+      const m = { client_id: cid, opposing: str(b.opposing, 200), title: str(b.title, 200), client: cname, court: str(b.court, 200), case_no: str(b.case_no, 100), stage: str(b.stage, 100), status: ['open', 'closed'].includes(b.status) ? b.status : 'open', notes: str(b.notes, 8000), next_hearing: /^\d{4}-\d{2}-\d{2}$/.test(b.next_hearing || '') ? b.next_hearing : null };
       if (!m.title) throw E(400, 'Title is required.');
       const row = b.id ? (await db.update('matters', { id: str(b.id, 60), firm_id: fid }, m))[0] : await db.insert('matters', { ...m, firm_id: fid, created_by: ctx.u.id });
       await log(ctx, b.id ? 'matter.update' : 'matter.create', m.title); return { matter: row };
     }
-    case 'matters.delete': needFeature(ctx, 'matters'); await db.remove('items', { firm_id: fid, matter_id: str(b.id, 60) }); await db.remove('matters', { id: str(b.id, 60), firm_id: fid }); await log(ctx, 'matter.delete'); return { ok: true };
+    case 'matters.delete': needFeature(ctx, 'matters'); for (const t of ['items', 'hearings', 'tasks', 'time_entries']) await db.remove(t, { firm_id: fid, matter_id: str(b.id, 60) }); await db.remove('matters', { id: str(b.id, 60), firm_id: fid }); await log(ctx, 'matter.delete'); return { ok: true };
 
     case 'items.list': { const f = { firm_id: fid }; if (b.matter_id) f.matter_id = str(b.matter_id, 60); return { items: await db.find('items', f, { select: 'id,matter_id,kind,title,created_at', order: 'created_at.desc', limit: 300 }) }; }
     case 'items.get': { const it = await db.one('items', { id: str(b.id, 60), firm_id: fid }); if (!it) throw E(404, 'Not found'); return { item: it }; }
@@ -211,6 +230,104 @@ async function route(req, b) {
       await db.update('firms', { id: fid }, { letterhead: lh }); await log(ctx, 'firm.letterhead'); return { letterhead: lh };
     }
     case 'audit.list': needOwner(ctx); needFeature(ctx, 'audit'); return { audit: await db.find('audit', { firm_id: fid }, { order: 'created_at.desc', limit: 200 }) };
+
+    case 'team.list': return { users: await db.find('users', { firm_id: fid, active: true }, { select: 'id,name' }) };
+
+    case 'clients.list': needFeature(ctx, 'clients'); return { clients: await db.find('clients', { firm_id: fid }, { order: 'name.asc' }) };
+    case 'clients.save': {
+      needFeature(ctx, 'clients'); const r = pick(b, { name: 150, phone: 40, email: 120, kind: 30, notes: 4000 }); if (!r.name) throw E(400, 'Name is required.');
+      const row = b.id ? (await db.update('clients', { id: str(b.id, 60), firm_id: fid }, r))[0] : await db.insert('clients', { ...r, firm_id: fid, created_by: ctx.u.id });
+      await log(ctx, 'client.save', r.name); return { client: row };
+    }
+    case 'clients.delete': needFeature(ctx, 'clients'); await db.remove('clients', { id: str(b.id, 60), firm_id: fid }); await db.update('matters', { client_id: str(b.id, 60), firm_id: fid }, { client_id: null }); return { ok: true };
+
+    case 'hearings.list': await own(ctx, 'matters', b.matter_id); return { hearings: await db.find('hearings', { firm_id: fid, matter_id: str(b.matter_id, 60) }, { order: 'date.desc', limit: 200 }) };
+    case 'hearings.save': {
+      await own(ctx, 'matters', b.matter_id); const r = pick(b, { date: 'date', summary: 4000, next_date: 'date' }); if (!r.date) throw E(400, 'Hearing date is required.');
+      const h = await db.insert('hearings', { ...r, matter_id: str(b.matter_id, 60), firm_id: fid, created_by: ctx.u.id });
+      if (r.next_date) await db.update('matters', { id: str(b.matter_id, 60), firm_id: fid }, { next_hearing: r.next_date });
+      await log(ctx, 'hearing.add'); return { hearing: h };
+    }
+    case 'hearings.delete': await db.remove('hearings', { id: str(b.id, 60), firm_id: fid }); return { ok: true };
+
+    case 'tasks.list': { needFeature(ctx, 'tasks'); const f = { firm_id: fid }; if (b.matter_id) f.matter_id = str(b.matter_id, 60); return { tasks: await db.find('tasks', f, { order: 'due.asc', limit: 500 }) }; }
+    case 'tasks.save': {
+      needFeature(ctx, 'tasks'); const r = pick(b, { title: 300, due: 'date', assignee: 'id', matter_id: 'id' }); if (!r.title) throw E(400, 'Task title is required.');
+      if (r.matter_id) await own(ctx, 'matters', r.matter_id);
+      if (r.assignee && !(await db.one('users', { id: r.assignee, firm_id: fid }))) throw E(400, 'Assignee not found.');
+      const row = b.id ? (await db.update('tasks', { id: str(b.id, 60), firm_id: fid }, r))[0] : await db.insert('tasks', { ...r, done: false, firm_id: fid, created_by: ctx.u.id });
+      return { task: row };
+    }
+    case 'tasks.toggle': needFeature(ctx, 'tasks'); await db.update('tasks', { id: str(b.id, 60), firm_id: fid }, { done: !!b.done }); return { ok: true };
+    case 'tasks.delete': needFeature(ctx, 'tasks'); await db.remove('tasks', { id: str(b.id, 60), firm_id: fid }); return { ok: true };
+
+    case 'time.list': { needFeature(ctx, 'billing'); const f = { firm_id: fid }; if (b.matter_id) f.matter_id = str(b.matter_id, 60); return { entries: await db.find('time_entries', f, { order: 'date.desc', limit: 1000 }) }; }
+    case 'time.save': {
+      needFeature(ctx, 'billing'); const r = pick(b, { matter_id: 'id', date: 'date', hours: 'num', rate: 'num', description: 500 });
+      await own(ctx, 'matters', r.matter_id);
+      if (!(r.hours > 0 && r.hours <= 24)) throw E(400, 'Hours must be between 0 and 24.'); if (r.rate < 0) throw E(400, 'Invalid rate.'); if (!r.date) r.date = today();
+      return { entry: await db.insert('time_entries', { ...r, billed: false, user_id: ctx.u.id, user_name: ctx.u.name, firm_id: fid }) };
+    }
+    case 'time.delete': needFeature(ctx, 'billing'); await db.remove('time_entries', { id: str(b.id, 60), firm_id: fid, billed: false }); return { ok: true };
+
+    case 'invoices.list': { needFeature(ctx, 'billing'); const f = { firm_id: fid }; if (b.matter_id) f.matter_id = str(b.matter_id, 60); return { invoices: await db.find('invoices', f, { order: 'created_at.desc', limit: 500 }) }; }
+    case 'invoices.create': {
+      needFeature(ctx, 'billing'); const m = await own(ctx, 'matters', b.matter_id);
+      const ids = (Array.isArray(b.entry_ids) ? b.entry_ids : []).map(x => str(x, 60));
+      const es = (await db.find('time_entries', { firm_id: fid, matter_id: m.id, billed: false })).filter(e => ids.includes(e.id));
+      const extras = (Array.isArray(b.extras) ? b.extras : []).slice(0, 10).map(x => ({ desc: str(x.desc, 200), amount: Math.max(0, Math.round(Number(x.amount) || 0)) })).filter(x => x.desc && x.amount);
+      if (!es.length && !extras.length) throw E(400, 'Select at least one time entry or add an expense.');
+      const lines = [...es.map(e => ({ date: String(e.date).slice(0, 10), desc: e.description || 'Professional services', hours: Number(e.hours), rate: Number(e.rate), amount: Math.round(e.hours * e.rate) })), ...extras.map(x => ({ date: today(), desc: x.desc, hours: 0, rate: 0, amount: x.amount }))];
+      const subtotal = lines.reduce((s, l) => s + l.amount, 0), pct = Math.min(30, Math.max(0, Number(b.tax_pct) || 0)), tax = Math.round(subtotal * pct / 100);
+      const n = (await db.find('invoices', { firm_id: fid }, { select: 'id' })).length + 1;
+      const inv = await db.insert('invoices', { firm_id: fid, matter_id: m.id, client_name: m.client || '', matter_title: m.title, number: `INV-${new Date().getFullYear()}-${String(n).padStart(4, '0')}`, date: today(), lines, subtotal, tax_pct: pct, tax, total: subtotal + tax, status: 'unpaid', notes: str(b.notes, 1000), created_by: ctx.u.id });
+      for (const e of es) await db.update('time_entries', { id: e.id, firm_id: fid }, { billed: true });
+      await log(ctx, 'invoice.create', inv.number); return { invoice: inv };
+    }
+    case 'invoices.status': needFeature(ctx, 'billing'); await db.update('invoices', { id: str(b.id, 60), firm_id: fid }, { status: ['paid', 'unpaid', 'void'].includes(b.status) ? b.status : 'unpaid' }); await log(ctx, 'invoice.status', b.status); return { ok: true };
+
+    case 'search': {
+      const q = str(b.q, 80).toLowerCase(); if (q.length < 2) return { results: [] };
+      const has = (...a) => a.some(x => String(x || '').toLowerCase().includes(q)), out = [];
+      (await db.find('matters', { firm_id: fid })).filter(m => has(m.title, m.client, m.opposing, m.case_no, m.court)).slice(0, 6).forEach(m => out.push({ type: 'matter', id: m.id, title: m.title, sub: [m.client, m.court, m.case_no].filter(Boolean).join(' · ') }));
+      (await db.find('clients', { firm_id: fid })).filter(c => has(c.name, c.phone, c.email)).slice(0, 5).forEach(c => out.push({ type: 'client', id: c.id, title: c.name, sub: c.phone || 'Client' }));
+      (await db.find('items', { firm_id: fid }, { select: 'id,kind,title' })).filter(i => has(i.title)).slice(0, 5).forEach(i => out.push({ type: 'item', id: i.id, title: i.title, sub: 'Saved ' + i.kind }));
+      if (planOf(ctx.f).features.includes('kb')) (await db.find('kb', { firm_id: fid }, { select: 'id,title,tags' })).filter(k => has(k.title, k.tags)).slice(0, 4).forEach(k => out.push({ type: 'kb', id: k.id, title: k.title, sub: 'Knowledge base' }));
+      return { results: out };
+    }
+    case 'conflict': {
+      const q = str(b.q, 100).toLowerCase(); if (q.length < 2) throw E(400, 'Enter at least 2 characters.');
+      const has = x => String(x || '').toLowerCase().includes(q), hits = [];
+      (await db.find('clients', { firm_id: fid })).filter(c => has(c.name)).forEach(c => hits.push({ role: 'Client record', name: c.name }));
+      (await db.find('matters', { firm_id: fid })).forEach(m => { if (has(m.client)) hits.push({ role: 'Client', name: m.client, matter: m.title, id: m.id }); if (has(m.opposing)) hits.push({ role: 'Opposing party', name: m.opposing, matter: m.title, id: m.id }); });
+      await log(ctx, 'conflict.check'); return { hits };
+    }
+
+    case 'demo.seed': {
+      needOwner(ctx); if ((await db.find('matters', { firm_id: fid }, { limit: 1 })).length) throw E(409, 'Sample data can only be loaded while there are no matters.');
+      const d = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), me = ctx.u.id;
+      const mkc = (n, p) => db.insert('clients', { firm_id: fid, name: '[Sample] ' + n, phone: p, kind: 'Individual', notes: 'Sample client', created_by: me });
+      const c1 = await mkc('Gul Rehman Khan', '0300 1234567'), c2 = await mkc('Frontier Traders (Pvt) Ltd', '0345 7654321'), c3 = await mkc('Mrs. Sana Yousafzai', '0333 1112223');
+      const mkm = (title, c, opp, court, no, stage, nh, notes) => db.insert('matters', { firm_id: fid, title: '[Sample] ' + title, client_id: c.id, client: c.name, opposing: opp, court, case_no: no, stage, next_hearing: d(nh), status: 'open', notes, created_by: me });
+      const m1 = await mkm('State v. Bilal - FIR 214/2026 (bail)', c1, 'State', 'Court of Sessions, Peshawar', 'Bail 88/2026', 'Arguments', 1, 'Post-arrest bail. Prosecution likely to seek adjournment; challan not yet submitted.');
+      const m2 = await mkm('Frontier Traders v. Demo Bank - recovery suit', c2, 'Demo Bank Ltd', 'Civil Court, Peshawar', 'Suit 412/2025', 'Evidence', 3, 'Plaintiff evidence part-recorded. Cross-examination of bank manager pending.');
+      await mkm('Yousafzai v. Provincial Dept - writ (Art. 199)', c3, 'Provincial Department', 'Peshawar High Court', 'WP 1920-P/2026', 'Admission', 9, 'Service matter; seeking reinstatement.');
+      await mkm('Yousafzai v. Yousafzai - family suit (maintenance)', c3, 'Husband', 'Family Court, Peshawar', 'Family 77/2026', 'Reconciliation', -2, 'Date has passed; update after checking order sheet.');
+      await mkm('Khan v. Tenant - ejectment', c1, 'Tenant', 'Rent Controller, Peshawar', 'Rent 31/2026', 'Notice', 20, 'Tenant defaulted for 5 months.');
+      await db.insert('hearings', { firm_id: fid, matter_id: m1.id, date: d(-12), summary: 'Notice issued to prosecution. Reply sought.', next_date: d(-5), created_by: me });
+      await db.insert('hearings', { firm_id: fid, matter_id: m1.id, date: d(-5), summary: 'Police sought time for record. Adjourned.', next_date: d(1), created_by: me });
+      await db.insert('hearings', { firm_id: fid, matter_id: m2.id, date: d(-20), summary: 'PW-1 examined in chief; cross reserved.', next_date: d(3), created_by: me });
+      for (const [t, due, m] of [['Prepare bail arguments and case-law list', d(0), m1], ['Collect FIR copy and medical report', d(1), m1], ['Prepare cross-examination of bank manager', d(2), m2], ['Send fee reminder to client', d(5), null]]) await db.insert('tasks', { firm_id: fid, matter_id: m ? m.id : null, title: t, due, assignee: me, done: false, created_by: me });
+      for (const [m, days, h, x] of [[m1, -12, 2, 'Conference with client, drafting bail application'], [m1, -5, 3, 'Court appearance and arguments'], [m2, -20, 4, 'Court appearance, examination in chief'], [m2, -3, 2.5, 'Preparation of cross-examination']]) await db.insert('time_entries', { firm_id: fid, matter_id: m.id, date: d(days), hours: h, rate: 8000, description: x, billed: false, user_id: me, user_name: ctx.u.name });
+      await log(ctx, 'demo.seed'); return { ok: true };
+    }
+    case 'demo.clear': {
+      needOwner(ctx); const ms = (await db.find('matters', { firm_id: fid })).filter(m => String(m.title).startsWith('[Sample]'));
+      for (const m of ms) { for (const t of ['items', 'hearings', 'tasks', 'time_entries', 'invoices']) await db.remove(t, { firm_id: fid, matter_id: m.id }); await db.remove('matters', { id: m.id, firm_id: fid }); }
+      for (const c of (await db.find('clients', { firm_id: fid })).filter(c => String(c.name).startsWith('[Sample]'))) await db.remove('clients', { id: c.id, firm_id: fid });
+      await db.remove('tasks', { firm_id: fid, title: 'Send fee reminder to client' });
+      await log(ctx, 'demo.clear'); return { ok: true };
+    }
   }
   throw E(404, 'Unknown action');
 }
