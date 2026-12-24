@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "description": "WakeelAI Chambers - licensed legal research & drafting workspace for Pakistani law firms",
-  "engines": { "node": ">=20" },
-  "scripts": { "dev": "node dev.js", "test": "node test/smoke.js" }
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node dev.js",
+    "test": "node test/smoke.js",
+    "test:ui": "node test/ui.js"
+  }
 }
